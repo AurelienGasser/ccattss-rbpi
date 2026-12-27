@@ -1,0 +1,19 @@
+[project]
+name = "final"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "black>=25.11.0",
+    "flask>=3.1.2",
+    "flask-socketio>=5.5.1",
+    "gpiod>=2.4.2",
+    "numpy==1.26.4",
+    "opencv-python>=4.11.0.86",
+    "picamera2>=0.3.31",
+    # "py-spy>=0.4.1",
+    "rfdetr>=1.6.3",
+    "ultralytics>=8.3.230",
+    "vcgencmd>=0.1.1",
+]

@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+config/
+video_*.mp4
+!static/video_*.mp4
+video_*_metadata.json
+tmp/
+frames/
+
+profile.svg
+
+**/*.pt
+**/*.pth
+
+*.csv

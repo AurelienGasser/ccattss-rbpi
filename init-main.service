@@ -1,0 +1,10 @@
+[Unit]
+Description=Init main CCATTs process
+After=init-pwn.service
+
+[Service]
+Type=exec
+ExecStart=/home/aurelien/final/init-main.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CATS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="training-banner" id="trainingBanner">SAVING TRAINING IMAGES</div>
+    <div class="frame-saved-alert" id="frameSavedAlert">FRAME SAVED</div>
+
+    <div class="video-panel">
+        <h3>Recorded Videos</h3>
+        <ul id="videoList" class="video-list">
+            <li class="video-empty">Loading...</li>
+        </ul>
+    </div>
+
+    <div class="canvas-row">
+        <div class="canvas-container">
+            <div id="locked-on-target">🙀 TARGET ACQUIRED 🎯</div>
+            <div id="camera-pointing-inside-counter">ON COUNTER</div>
+            <canvas id="videoCanvas" width="540" height="540"></canvas>
+            <canvas id="myCanvas" width="540" height="540"></canvas>
+        </div>
+        <div class="stats-table">
+            <div class="panel-header"></div>
+            <table>
+                <tbody>
+                    <tr><td>FPS</td><td id="stat-fps">-</td></tr>
+                    <tr><td>Detections per second</td><td id="stat-dps">-</td></tr>
+                    <tr><td>Fetches per second</td><td id="stats-fetches-per-second">-</td></tr>
+                    <tr><td>Humans</td><td id="stat-humans">-</td></tr>
+                    <tr><td>Cats</td><td id="stat-cats">-</td></tr>
+                    <tr><td>Human in visor</td><td id="stat-human-at-center">-</td></tr>
+                    <tr><td>On counter</td><td id="stat-counter">-</td></tr>
+                    <tr><td>Cat in visor</td><td><span id="stat-cat-at-center">-</span> <span id="stat-cat-confidence">-</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="controls">
+        <div>
+            <div class="checkboxes-container">
+                <div class="checkbox-container">
+                    <input type="checkbox" id="enable_pan" checked/><label for="enable_pan">Enable pan</label>
+                </div>
+                <div class="checkbox-container">
+                    <input type="checkbox" id="enable_tilt" checked/><label for="enable_tilt">Enable tilt</label>
+                </div>
+                <div class="checkbox-container">
+                    <input type="checkbox" id="enable_crosshair" checked/><label for="enable_crosshair">Show crosshair</label>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="primary-actions">
+                <button class="primary" onClick="servoCenter()">Center</button>
+                <span class="spray-group">
+                    <input id="spray_sec" type="number" value="0.6" step="0.1" min="0"/>
+                    <button class="danger" onClick="spray()">Spray</button>
+                </span>
+            </div>
+             <!-- <button onClick="socket.emit('dangerous_pan_spin')">(Dangerous) Spin Pan</button> -->
+
+            <div class="ctrl-section">
+                <button onclick="saveVideo()">Save Video</button>
+            </div>
+
+            <div class="ctrl-section">
+                <p style="margin: 0;">Hold SPACEBAR to save training images</p>
+            </div>
+
+            <div class="ctrl-section">
+                <h4>Click mode</h4>
+                <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="click_mode" value="relative" id="click_mode_relative" onchange="onClickModeChanged()">
+                        Relative
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="click_mode" value="absolute" id="click_mode_absolute" onchange="onClickModeChanged()">
+                        Absolute
+                    </label>
+                </div>
+            </div>
+
+            <div class="ctrl-section">
+                <h4>Mode</h4>
+                <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="mode" value="manual" id="mode_manual" disabled>
+                        Manual
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="mode" value="sentinel" id="mode_sentinel" disabled>
+                        Sentinel
+                    </label>
+                </div>
+                <div id="sentinel_params" style="display: none; margin-top: 10px; padding: 10px; background: #0f1828; border-radius: 3px; border: 1px solid #18293f;">
+                    <div style="margin-bottom: 8px;">
+                        <label>Speed (ns/sec):</label>
+                        <input type="number" id="sentinel_speed_ns_per_sec" min="100" max="10000" step="100" style="width: 100px;">
+                    </div>
+                    <button onclick="updateModeConfig()" class="primary">Update</button>
+                </div>
+            </div>
+
+            <div class="ctrl-section">
+                <p style="margin: 4px 0;">Pan: <span id="pan_value">-</span> ns</p>
+                <p style="margin: 4px 0;">Tilt: <span id="tilt_value">-</span> ns</p>
+                <div style="margin-top: 10px;">
+                    <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
+                        <label style="min-width: 32px;">Pan:</label>
+                        <input type="number" id="servo_pan_input" style="width: 95px;" placeholder="ns">
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px;">
+                        <label style="min-width: 32px;">Tilt:</label>
+                        <input type="number" id="servo_tilt_input" style="width: 95px;" placeholder="ns">
+                    </div>
+                    <button onclick="setServoPosition()">Set position</button>
+                </div>
+            </div>
+        </div>
+        <div class="positions-table" id="positionsTable" style="display: none;">
+            <h4>Counters</h4>
+            <input type="checkbox" id="showCounters" onchange="redrawCanvas()"/><label for="showCounters">Show</label>
+            <div style="margin-top: 10px; font-size: 12px;">
+                <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+                    <label for="focalAdjustX" style="min-width: 56px;">Focal X:</label>
+                    <input type="range" id="focalAdjustX" min="-1" max="1" step="0.01" value="0"
+                        style="width: 110px;"
+                        oninput="state.focalLengthAdjust.x = parseFloat(this.value); document.getElementById('focalAdjustXVal').textContent = (+this.value).toFixed(2); redrawCanvas()">
+                    <span id="focalAdjustXVal" style="min-width: 38px;">0.00</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label for="focalAdjustY" style="min-width: 56px;">Focal Y:</label>
+                    <input type="range" id="focalAdjustY" min="-1" max="1" step="0.01" value="0"
+                        style="width: 110px;"
+                        oninput="state.focalLengthAdjust.y = parseFloat(this.value); document.getElementById('focalAdjustYVal').textContent = (+this.value).toFixed(2); redrawCanvas()">
+                    <span id="focalAdjustYVal" style="min-width: 38px;">0.00</span>
+                </div>
+            </div>
+            <table id="positionsTableContent">
+                <thead>
+                    <tr>
+                        <th>Counter</th>
+                        <th>Corner</th>
+                        <th>Position</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="positionsBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/index.js"></script>
+    <script src="/static/controls.js"></script>
+    <script src="/static/ws.js"></script>
+    <script src="/static/draw.js"></script>
+    <script src="/static/mouse.js"></script>
+    <script src="/static/mode.js"></script>
+    <script src="/static/videos.js"></script>
+</body>
+</html>

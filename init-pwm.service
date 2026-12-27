@@ -1,0 +1,10 @@
+[Unit]
+Description=Init PWM
+
+[Service]
+Type=oneshot
+ExecStart=/home/aurelien/final/init-pwm.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
